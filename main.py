@@ -1,27 +1,37 @@
-"""Funniest Loading Screen Tip for Real Life Wins — make.fun entry.
+#!/usr/bin/env python3
+"""Entry for: Funniest Loading Screen Tip for Real Life Wins.
 
-Writes one loading screen tip for surviving everyday adult life (a single
-sentence of at most 25 words) to /output/entry.txt, falling back to a local
-output/ folder when /output is absent.
+Writes one loading-screen tip for real life to entry.txt.
+The line was locked by team peer review: a concrete, photographable
+moment (losing to a fitted sheet) with a callback punchline
+("hiding corners" returns as the definition of adulthood).
 """
 
 import os
+from pathlib import Path
 
-TIP = (
+LINE = (
     "Tip: fold the fitted sheet badly, hide the corners, and move on; "
     "adulthood is mostly hiding corners."
 )
 
 
-def main():
-    words = TIP.split()
-    assert 1 <= len(words) <= 25, f"tip is {len(words)} words, gate is 1-25"
-    assert "\n" not in TIP
-    assert TIP == TIP.strip()
-    out_dir = "/output" if os.path.isdir("/output") else "output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(TIP)
+def output_dir() -> Path:
+    env = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env:
+        return Path(env)
+    if Path("/output").is_dir():
+        return Path("/output")
+    return Path("output")
+
+
+def main() -> None:
+    assert "\n" not in LINE, "entry must be one line"
+    words = LINE.split()
+    assert 1 <= len(words) <= 25, f"entry must be at most 25 words, got {len(words)}"
+    target = output_dir()
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "entry.txt").write_text(LINE, encoding="utf-8")
 
 
 if __name__ == "__main__":
